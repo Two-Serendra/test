@@ -138,6 +138,13 @@ class GreaseTrapBookingMobileController extends Controller
                 $email = $request->email;
                 $unitName = trim($request->mobile_unit_name);
 
+                Log::info('Grease Trap Mobile API - Incoming Unit Data', [
+                    'mobile_unit_name' => $request->mobile_unit_name,
+                    'mobile_unit_role' => $request->mobile_unit_role,
+                    'parsed_unit_name' => $unitName,
+                    'all_request' => $request->all(),
+                ]);
+
                 if (!$email) {
                     return response()->json([
                         'message' => 'Missing email'
@@ -200,7 +207,7 @@ class GreaseTrapBookingMobileController extends Controller
                     $unitNo,
                     $bookingYear
                 );
-                
+
                 $remainingFreeBookings = max(
                     $freeBookingLimit - $unitBookingsCount,
                     0

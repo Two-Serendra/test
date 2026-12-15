@@ -304,26 +304,217 @@ class AusiBookingMobileController extends Controller
         ]);
     }
 
+    // public function storeAusiBookingMobile(Request $request)
+    // {
+    //     \Log::info('AUSI MOBILE HIT', $request->all());
+
+    //     \Log::info('SESSION DEBUG', [
+    //         'session_id' => session()->getId(),
+    //         'csrf_session' => session()->token(),
+    //         'csrf_request' => request()->header('X-CSRF-TOKEN'),
+    //         'cookies' => request()->cookies->all(),
+    //     ]);
+
+    //     $maxRetries = 3;
+    //     $attempt = 0;
+    //     $debug = [];
+
+    //     $unitName = trim($request->mobile_unit_name);
+
+    //     if (!$unitName) {
+    //         return response()->json([
+    //             'message' => 'mobile_unit_name is required'
+    //         ], 422);
+    //     }
+
+    //     $map = [
+    //         "Almond" => "A",
+    //         "Belize" => "B",
+    //         "Callery" => "C",
+    //         "Dolce" => "D",
+    //         "Encino" => "E",
+    //         "Aston" => "F",
+    //         "Red Oak" => "G",
+    //         "Meranti" => "H",
+    //         "Sequoia" => "I",
+    //     ];
+
+    //     $lastSpace = strrpos($unitName, ' ');
+
+    //     if ($lastSpace === false) {
+    //         return response()->json([
+    //             'message' => 'Invalid unit format',
+    //             'unit' => $unitName
+    //         ], 422);
+    //     }
+
+    //     $tower = trim(substr($unitName, 0, $lastSpace));
+    //     $number = trim(substr($unitName, $lastSpace + 1));
+
+    //     $towerLetter = $map[$tower] ?? null;
+
+    //     if (!$towerLetter) {
+    //         return response()->json([
+    //             'message' => 'Unknown tower',
+    //             'tower' => $tower
+    //         ], 422);
+    //     }
+
+    //     $areaLetter = strtoupper($towerLetter);
+
+    //     $lowrise = ['A', 'B', 'C', 'D', 'E'];
+    //     $highrise = ['F', 'G', 'H', 'I'];
+
+    //     $userGroup = in_array($areaLetter, $lowrise) ? 'lowrise' : 'highrise';
+
+    //     $groupAreas = $userGroup === 'lowrise'
+    //         ? $lowrise
+    //         : $highrise;
+
+    //     while ($attempt < $maxRetries) {
+    //         try {
+    //             DB::beginTransaction();
+
+    //             $email = $request->email;
+    //             $residentType = $request->mobile_unit_role;
+    //             $unitNo = strtoupper($number . $areaLetter);
+
+    //             if (!$email) {
+    //                 return response()->json([
+    //                     'message' => 'Missing email'
+    //                 ], 401);
+    //             }
+
+    //             $debug[] = "Unit No: " . $unitNo;
+    //             $debug[] = "Resident Type: " . $residentType;
+
+    //             $bookingDateCarbon = Carbon::parse($request->booking_date);
+    //             $bookingDate = $bookingDateCarbon->toDateString();
+
+    //             // Tuesday rule
+    //             if ($bookingDateCarbon->isTuesday()) {
+
+    //                 $blockedTuesdaySlots = [
+    //                     '8:00 AM - 8:30 AM',
+    //                     '8:30 AM - 9:00 AM',
+    //                     '9:00 AM - 9:30 AM',
+    //                     '9:30 AM - 10:00 AM',
+    //                 ];
+
+    //                 if (in_array($request->booking_time_slot, $blockedTuesdaySlots)) {
+
+    //                     DB::rollBack();
+
+    //                     return response()->json([
+    //                         'message' => 'On Tuesdays, AUSI bookings start at 10:00 AM.',
+    //                         'type' => 'tuesday_restricted_slot'
+    //                     ], 422);
+    //                 }
+    //             }
+
+    //             $slotTaken = AusiBooking::whereDate('booking_date', $bookingDate)
+    //                 ->where('booking_time_slot', $request->booking_time_slot)
+    //                 ->where('booking_status', '!=', 0)
+    //                 ->whereIn('unit_area', $groupAreas)
+    //                 ->lockForUpdate()
+    //                 ->exists();
+
+    //             if ($slotTaken) {
+    //                 DB::rollBack();
+    //                 return response()->json([
+    //                     'message' => 'Slot already taken just now.',
+    //                     'type' => 'slot_taken'
+    //                 ], 409);
+    //             }
+
+    //             $bookingYear = $bookingDateCarbon->year;
+
+    //             $existingUnitBooking = AusiBooking::where('unit_no', $unitNo)
+    //                 ->where('booking_status', '!=', 0)
+    //                 ->whereYear('booking_date', $bookingYear)
+    //                 ->lockForUpdate()
+    //                 ->exists();
+
+    //             if ($existingUnitBooking) {
+    //                 DB::rollBack();
+
+    //                 return response()->json([
+    //                     'message' => "This unit has already used its AUSI booking for {$bookingYear}. If you wish to book again, please contact the Engineering Department for assistance.",
+    //                     'type' => 'unit_already_booked'
+    //                 ], 409);
+    //             }
+
+    //             $booking = AusiBooking::create([
+    //                 'user_id' => null,
+    //                 'created_by' => null,
+    //                 'email' => $email,
+    //                 'transaction_no' => '',
+    //                 'unit_no' => $unitNo,
+    //                 'resident_type' => $residentType,
+    //                 'name' => strtoupper($request->name ?? 'Resident'),
+    //                 'booking_date' => $bookingDate,
+    //                 'booking_time_slot' => $request->booking_time_slot,
+    //                 'unit_area' => $areaLetter,
+    //             ]);
+
+    //             $booking->transaction_no = '2AUSI-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT);
+    //             $booking->save();
+
+    //             DB::commit();
+
+    //             DB::afterCommit(function () use ($booking, $email) {
+
+    //                 Mail::to($email)
+    //                     ->queue(new UserAusiBookingConfirmation($booking));
+
+    //                 Mail::to(['lowrise.engineering@twoserendra.com', 'highrise.engineering@twoserendra.com'])
+    //                     ->queue(new ConciergeAusiBookingConfirmation($booking));
+
+    //                 event(new AusiBookingCreated($booking));
+    //             });
+
+    //             return response()->json([
+    //                 'message' => 'Booking submitted successfully.',
+    //                 'debug' => $debug,
+    //                 'data' => $booking
+    //             ]);
+
+    //         } catch (\Throwable $e) {
+    //             DB::rollBack();
+
+    //             Log::error('Mobile AUSI Booking Error', [
+    //                 'error' => $e->getMessage()
+    //             ]);
+
+    //             return response()->json([
+    //                 'message' => 'Server error',
+    //                 'error' => $e->getMessage()
+    //             ], 500);
+    //         }
+    //     }
+    // }
+
+
+
     public function storeAusiBookingMobile(Request $request)
     {
-        \Log::info('AUSI MOBILE HIT', $request->all());
-
-        \Log::info('SESSION DEBUG', [
-            'session_id' => session()->getId(),
-            'csrf_session' => session()->token(),
-            'csrf_request' => request()->header('X-CSRF-TOKEN'),
-            'cookies' => request()->cookies->all(),
-        ]);
+        Log::info('AUSI MOBILE HIT', $request->all());
 
         $maxRetries = 3;
         $attempt = 0;
-        $debug = [];
 
-        $unitName = trim($request->mobile_unit_name);
+        $email = $request->email;
+        $unitName = trim($request->mobile_unit_name ?? '');
+
+        if (!$email) {
+            return response()->json([
+                'message' => 'Missing email'
+            ], 401);
+        }
 
         if (!$unitName) {
             return response()->json([
-                'message' => 'mobile_unit_name is required'
+                'message' => 'Missing unit'
             ], 422);
         }
 
@@ -360,38 +551,58 @@ class AusiBookingMobileController extends Controller
             ], 422);
         }
 
+        $number = preg_replace(
+            '/' . preg_quote($towerLetter, '/') . '+$/i',
+            '',
+            $number
+        );
+
+        if (!preg_match('/^\d+$/', $number)) {
+            return response()->json([
+                'message' => 'Invalid unit number',
+                'unit' => $unitName
+            ], 422);
+        }
+
+      
         $areaLetter = strtoupper($towerLetter);
+        $unitNo = strtoupper($number . $areaLetter);
 
         $lowrise = ['A', 'B', 'C', 'D', 'E'];
         $highrise = ['F', 'G', 'H', 'I'];
 
-        $userGroup = in_array($areaLetter, $lowrise) ? 'lowrise' : 'highrise';
+        $userGroup = in_array($areaLetter, $lowrise)
+            ? 'lowrise'
+            : 'highrise';
 
         $groupAreas = $userGroup === 'lowrise'
             ? $lowrise
             : $highrise;
 
+        $residentType = $request->mobile_unit_role;
+
         while ($attempt < $maxRetries) {
+
             try {
+
                 DB::beginTransaction();
 
-                $email = $request->email;
-                $residentType = $request->mobile_unit_role;
-                $unitNo = strtoupper($number . $areaLetter);
+                $bookingDateCarbon = Carbon::parse(
+                    $request->booking_date
+                );
 
-                if (!$email) {
-                    return response()->json([
-                        'message' => 'Missing email'
-                    ], 401);
-                }
-
-                $debug[] = "Unit No: " . $unitNo;
-                $debug[] = "Resident Type: " . $residentType;
-
-                $bookingDateCarbon = Carbon::parse($request->booking_date);
                 $bookingDate = $bookingDateCarbon->toDateString();
 
-                // Tuesday rule
+                Log::info('AUSI BOOKING BEFORE INSERT', [
+                    'request_unit' => $request->mobile_unit_name,
+                    'tower' => $tower,
+                    'number' => $number,
+                    'tower_letter' => $towerLetter,
+                    'generated_unit_no' => $unitNo,
+                    'unit_area' => $areaLetter,
+                    'user_group' => $userGroup,
+                ]);
+
                 if ($bookingDateCarbon->isTuesday()) {
 
                     $blockedTuesdaySlots = [
@@ -401,7 +612,12 @@ class AusiBookingMobileController extends Controller
                         '9:30 AM - 10:00 AM',
                     ];
 
-                    if (in_array($request->booking_time_slot, $blockedTuesdaySlots)) {
+                    if (
+                        in_array(
+                            $request->booking_time_slot,
+                            $blockedTuesdaySlots
+                        )
+                    ) {
 
                         DB::rollBack();
 
@@ -412,30 +628,43 @@ class AusiBookingMobileController extends Controller
                     }
                 }
 
-                $slotTaken = AusiBooking::whereDate('booking_date', $bookingDate)
-                    ->where('booking_time_slot', $request->booking_time_slot)
+                $slotTaken = AusiBooking::whereDate(
+                    'booking_date',
+                    $bookingDate
+                )
+                    ->where(
+                        'booking_time_slot',
+                        $request->booking_time_slot
+                    )
                     ->where('booking_status', '!=', 0)
                     ->whereIn('unit_area', $groupAreas)
                     ->lockForUpdate()
                     ->exists();
 
                 if ($slotTaken) {
+
                     DB::rollBack();
+
                     return response()->json([
                         'message' => 'Slot already taken just now.',
                         'type' => 'slot_taken'
                     ], 409);
                 }
 
+         
                 $bookingYear = $bookingDateCarbon->year;
 
-                $existingUnitBooking = AusiBooking::where('unit_no', $unitNo)
+                $existingUnitBooking = AusiBooking::where(
+                    'unit_no',
+                    $unitNo
+                )
                     ->where('booking_status', '!=', 0)
                     ->whereYear('booking_date', $bookingYear)
                     ->lockForUpdate()
                     ->exists();
 
                 if ($existingUnitBooking) {
+
                     DB::rollBack();
 
                     return response()->json([
@@ -451,13 +680,15 @@ class AusiBookingMobileController extends Controller
                     'transaction_no' => '',
                     'unit_no' => $unitNo,
                     'resident_type' => $residentType,
-                    'name' => strtoupper($request->name ?? 'Resident'),
+                    'name' => strtoupper($request->name ?? 'RESIDENT'),
                     'booking_date' => $bookingDate,
                     'booking_time_slot' => $request->booking_time_slot,
                     'unit_area' => $areaLetter,
                 ]);
 
-                $booking->transaction_no = '2AUSI-' . str_pad($booking->id, 5, '0', STR_PAD_LEFT);
+                $booking->transaction_no = '2AUSI-' .
+                    str_pad($booking->id, 5, '0', STR_PAD_LEFT);
+
                 $booking->save();
 
                 DB::commit();
@@ -465,24 +696,34 @@ class AusiBookingMobileController extends Controller
                 DB::afterCommit(function () use ($booking, $email) {
 
                     Mail::to($email)
-                        ->queue(new UserAusiBookingConfirmation($booking));
+                        ->queue(
+                            new UserAusiBookingConfirmation($booking)
+                        );
 
-                    Mail::to(['lowrise.engineering@twoserendra.com', 'highrise.engineering@twoserendra.com'])
-                        ->queue(new ConciergeAusiBookingConfirmation($booking));
+                    Mail::to([
+                        'lowrise.engineering@twoserendra.com',
+                        'highrise.engineering@twoserendra.com'
+                    ])->queue(
+                            new ConciergeAusiBookingConfirmation($booking)
+                        );
 
                     event(new AusiBookingCreated($booking));
                 });
 
                 return response()->json([
                     'message' => 'Booking submitted successfully.',
-                    'debug' => $debug,
                     'data' => $booking
                 ]);
 
             } catch (\Throwable $e) {
+
                 DB::rollBack();
 
                 Log::error('Mobile AUSI Booking Error', [
+                    'request_email' => $email,
+                    'request_unit' => $unitName,
+                    'generated_unit_no' => $unitNo,
+                    'attempt' => $attempt + 1,
                     'error' => $e->getMessage()
                 ]);
 
@@ -491,8 +732,15 @@ class AusiBookingMobileController extends Controller
                     'error' => $e->getMessage()
                 ], 500);
             }
+
+            $attempt++;
         }
+
+        return response()->json([
+            'message' => 'Could not complete booking. Please try again.'
+        ], 500);
     }
+
 
     public function viewAusiBookingMobileHistory()
     {

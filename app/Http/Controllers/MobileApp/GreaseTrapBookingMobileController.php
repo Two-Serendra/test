@@ -268,6 +268,14 @@ class GreaseTrapBookingMobileController extends Controller
                     ], 409);
                 }
 
+                Log::info('GREASE TRAP BOOKING BEFORE INSERT', [
+                    'request_unit' => $request->mobile_unit_name,
+                    'tower' => $tower,
+                    'number' => $number,
+                    'tower_letter' => $towerLetter,
+                    'generated_unit_no' => $unitNo,
+                ]);
+
                 $booking = GreaseTrapBooking::create([
                     'user_id' => null,
                     'unit_no' => strtoupper($unitNo),

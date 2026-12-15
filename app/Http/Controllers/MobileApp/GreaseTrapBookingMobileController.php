@@ -189,6 +189,18 @@ class GreaseTrapBookingMobileController extends Controller
                         'tower' => $tower
                     ], 422);
                 }
+                $number = preg_replace(
+                    '/' . preg_quote($towerLetter, '/') . '+$/i',
+                    '',
+                    $number
+                );
+
+                if (!preg_match('/^\d+$/', $number)) {
+                    return response()->json([
+                        'message' => 'Invalid unit number',
+                        'unit' => $unitName
+                    ], 422);
+                }
 
                 $unitNo = $number . $towerLetter;
                 $residentType = $request->mobile_unit_role;

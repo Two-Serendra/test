@@ -53,7 +53,7 @@ $(document).ready(function () {
                     const formattedDate = flatpickr.formatDate(date, "Y-m-d");
 
                     const isSunday = date.getDay() === 0;
-                    const isFriday = date.getDay() === 5;
+                    // const isFriday = date.getDay() === 5;
                     const isHoliday = philippineHolidays.includes(formattedDate);
                     const isBlocked = blockedAusiDates.includes(formattedDate);
 
@@ -64,7 +64,7 @@ $(document).ready(function () {
 
                     // Preserve existing booking restrictions
                     if (category === 'group1') {
-                        return isFriday || isSunday || isHoliday;
+                        return isSunday || isHoliday;
                     }
 
                     if (category === 'group2') {
